@@ -12,8 +12,9 @@ import pyautogui
 
 HOST = "127.0.0.1"
 PORT = 8000
-LEFT_EYE_TOP = 159
-LEFT_EYE_BOTTOM = 145
+RIGHT_IRIS_CENTER = 468
+LEFT_EYE_TOP = 386
+LEFT_EYE_BOTTOM = 374
 BLINK_THRESHOLD = 0.009
 HEAD_TURN_THRESHOLD = 0.18
 HEAD_TURN_HOLD_SECONDS = 0.7
@@ -160,24 +161,20 @@ class EyeTracker:
                         head_turn_armed = True
 
                     if tracking_enabled:
-                        for index, landmark in enumerate(landmarks[474:478]):
-                            x = int(landmark.x * frame_width)
-                            y = int(landmark.y * frame_height)
-                            cv2.circle(frame, (x, y), 3, (0, 255, 0))
-                            if index == 1:
-                                sensitive_x = (landmark.x - 0.5) * sensitivity + 0.5
-                                sensitive_y = (landmark.y - 0.5) * sensitivity + 0.5
-                                board_x = int(sensitive_x * self.screen_width)
-                                board_y = int(sensitive_y * self.screen_height)
-                                board_x = max(0, min(self.screen_width - 1, board_x))
-                                board_y = max(0, min(self.screen_height - 1, board_y))
-                                if smoothed_x is None:
-                                    smoothed_x = board_x
-                                    smoothed_y = board_y
-                                else:
-                                    smoothed_x += CURSOR_SMOOTHING * (board_x - smoothed_x)
-                                    smoothed_y += CURSOR_SMOOTHING * (board_y - smoothed_y)
-                                pyautogui.moveTo(round(smoothed_x), round(smoothed_y))
+                        right_iris = landmarks[RIGHT_IRIS_CENTER]
+                        sensitive_x = (right_iris.x - 0.5) * sensitivity + 0.5
+                        sensitive_y = (right_iris.y - 0.5) * sensitivity + 0.5
+                        board_x = int(sensitive_x * self.screen_width)
+                        board_y = int(sensitive_y * self.screen_height)
+                        board_x = max(0, min(self.screen_width - 1, board_x))
+                        board_y = max(0, min(self.screen_height - 1, board_y))
+                        if smoothed_x is None:
+                            smoothed_x = board_x
+                            smoothed_y = board_y
+                        else:
+                            smoothed_x += CURSOR_SMOOTHING * (board_x - smoothed_x)
+                            smoothed_y += CURSOR_SMOOTHING * (board_y - smoothed_y)
+                        pyautogui.moveTo(round(smoothed_x), round(smoothed_y))
 
                     left_eye_top = landmarks[LEFT_EYE_TOP]
                     left_eye_bottom = landmarks[LEFT_EYE_BOTTOM]
