@@ -12,7 +12,7 @@ import pyautogui
 
 HOST = "127.0.0.1"
 PORT = 8000
-RIGHT_IRIS_CENTER = 468
+RIGHT_IRIS_TRACKING_POINT = 470
 LEFT_EYE_TOP = 386
 LEFT_EYE_BOTTOM = 374
 BLINK_THRESHOLD = 0.009
@@ -161,7 +161,7 @@ class EyeTracker:
                         head_turn_armed = True
 
                     if tracking_enabled:
-                        right_iris = landmarks[RIGHT_IRIS_CENTER]
+                        right_iris = landmarks[RIGHT_IRIS_TRACKING_POINT]
                         sensitive_x = (right_iris.x - 0.5) * sensitivity + 0.5
                         sensitive_y = (right_iris.y - 0.5) * sensitivity + 0.5
                         board_x = int(sensitive_x * self.screen_width)
