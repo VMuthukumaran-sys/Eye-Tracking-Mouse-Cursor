@@ -1,4 +1,4 @@
-name: Deploy static preview to GitHub Pages
+name: Deploy browser eye-tracking demo
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir public
-          sed 's/const STATIC_PREVIEW = .*/const STATIC_PREVIEW = true;/' index.html > public/index.html
+          cp index.html public/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact

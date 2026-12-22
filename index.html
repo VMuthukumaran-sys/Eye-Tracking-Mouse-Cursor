@@ -82,8 +82,8 @@
       position: relative; display: grid; min-height: 300px; margin: 0 16px; overflow: hidden;
       place-items: center; border-radius: 11px; background: #17212b;
     }
-    .camera-frame img { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
-    .camera-frame:not(.has-feed) img { display: none; }
+    .camera-frame video { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; transform: scaleX(-1); }
+    .camera-frame:not(.has-feed) video { display: none; }
     .camera-empty { position: absolute; max-width: 260px; padding: 20px; color: #dce5eb; text-align: center; }
     .camera-empty svg { width: 34px; height: 34px; margin-bottom: 9px; color: #74c6b8; }
     .camera-empty strong { display: block; font-size: 13px; }
@@ -120,6 +120,13 @@
     .gesture-key svg { width: 14px; height: 14px; }
     .toast { position: fixed; right: 24px; bottom: 24px; max-width: 320px; padding: 12px 16px; border-radius: 9px; color: #fff; background: #263545; font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
     .toast.visible { opacity: 1; transform: translateY(0); }
+    .demo-cursor {
+      position: fixed; z-index: 9999; display: none; width: 25px; height: 25px; border: 3px solid #fff;
+      border-radius: 50%; background: #157f78aa; box-shadow: 0 0 0 2px var(--teal), 0 2px 8px #0005;
+      pointer-events: none; transform: translate(-50%, -50%);
+    }
+    .demo-cursor.visible { display: block; }
+    .demo-cursor.blink { background: #efb259; }
     @media (max-width: 980px) {
       .app { grid-template-columns: 205px minmax(0, 1fr); }
       main { padding: 29px 25px; }
@@ -137,7 +144,7 @@
       .overview { grid-template-columns: 1fr; gap: 9px; }
       .stat-card { min-height: 70px; padding: 12px 15px; }
       .stat-icon { width: 34px; height: 34px; flex-basis: 34px; }
-      .camera-frame, .camera-frame img { min-height: 230px; }
+      .camera-frame, .camera-frame video { min-height: 230px; }
       .controls { display: block; }
       .control-group + .control-group { margin-top: 22px; padding-top: 19px; border-top: 1px solid var(--line); }
       .primary-button { margin-top: 22px; }
@@ -164,7 +171,7 @@
         Preferences
       </div>
       <div class="side-bottom">
-        <div class="help-card"><strong>Quick tip</strong><p>Turn your head to one side and hold briefly to pause or resume tracking.</p></div>
+        <div class="help-card"><strong>Quick tip</strong><p>Look around to move the demo cursor. Blink while it is over a button to activate it.</p></div>
         <div class="privacy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
           Camera stays on this device
@@ -177,12 +184,12 @@
         <div>
           <div class="eyebrow">YOUR ACCESSIBILITY SETUP</div>
           <h1>Eye tracking, at a glance.</h1>
-          <p class="subheading">A calm, hands-free way to move around your screen.</p>
+          <p class="subheading">A browser demo that moves an on-page cursor using your eyes.</p>
         </div>
         <div class="connection"><span id="connectionDot" class="dot"></span><span id="connectionText">Connecting…</span></div>
       </header>
-      <div id="previewNotice" class="preview-notice" role="status" hidden>
-        Static preview only. Camera tracking and system mouse control work when you run the desktop app locally.
+      <div id="previewNotice" class="preview-notice" role="status">
+        Camera frames are processed in your browser and are not uploaded. The demo cursor can interact only with this page; it cannot move your computer's system cursor.
       </div>
 
       <section class="overview" aria-label="Tracking overview">
@@ -196,7 +203,7 @@
         </article>
         <article class="stat-card">
           <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <div><div class="stat-label">Display resolution</div><div id="screenValue" class="stat-value">—</div></div>
+          <div><div class="stat-label">Browser viewport</div><div id="screenValue" class="stat-value">—</div></div>
         </article>
       </section>
 
@@ -207,7 +214,7 @@
             <div class="live-badge"><span id="cameraDot" class="dot"></span><span id="cameraLabel">WAITING</span></div>
           </div>
           <div id="cameraFrame" class="camera-frame">
-            <img id="cameraFeed" alt="Live camera preview">
+            <video id="cameraFeed" autoplay playsinline muted></video>
             <div class="camera-empty">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>
               <strong id="cameraMessage">Waiting for your camera</strong>
@@ -248,22 +255,31 @@
           <div class="gesture"><span class="gesture-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg></span>Look around to move the cursor</div>
           <div class="gesture"><span class="gesture-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8a7 7 0 1 1-1 7"/><path d="M4 4v5h5"/></svg></span>Blink your left eye to click</div>
           <div class="gesture"><span class="gesture-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 4 5 12h5l-1 8 9-11h-6l2-5z"/></svg></span>Adjust sensitivity to suit your movement</div>
-          <div class="gesture"><span class="gesture-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 5H5v3M5 5l5 5M16 5h3v3m0-3-5 5M8 19H5v-3m0 3 5-5m6 5h3v-3m0 3-5-5"/></svg></span>Hold a head turn to pause or resume</div>
+          <div class="gesture"><span class="gesture-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 5H5v3M5 5l5 5M16 5h3v3m0-3-5 5M8 19H5v-3m0 3 5-5m6 5h3v-3m0 3-5-5"/></svg></span>Use the eye-tracking switch to pause or resume</div>
         </div>
       </section>
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script>
+  <div id="demoCursor" class="demo-cursor" aria-hidden="true"></div>
+  <script type="module">
     const trackingToggle = document.getElementById("trackingToggle");
     const cameraButton = document.getElementById("cameraButton");
     const pauseButton = document.getElementById("pauseButton");
     const sensitivity = document.getElementById("sensitivity");
     const toast = document.getElementById("toast");
-    const STATIC_PREVIEW = new URLSearchParams(location.search).get("preview") === "1" || location.hostname.endsWith("github.io");
+    const cameraFeed = document.getElementById("cameraFeed");
+    const demoCursor = document.getElementById("demoCursor");
     let toastTimer;
-    let staticPreview = STATIC_PREVIEW;
-    let cameraStreamStarted = false;
+    let cameraStream = null;
+    let faceLandmarker = null;
+    let animationFrame = null;
+    let trackingEnabled = true;
+    let sensitivityValue = Number(sensitivity.value);
+    let previousVideoTime = -1;
+    let leftEyeWasClosed = false;
+    let smoothedX = window.innerWidth / 2;
+    let smoothedY = window.innerHeight / 2;
 
     function showToast(message) {
       toast.textContent = message;
@@ -272,127 +288,204 @@
       toastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
     }
 
-    function renderStatus(status) {
-      document.getElementById("trackingValue").textContent = !status.camera_enabled
-        ? status.tracking_enabled ? "Ready" : "Paused"
-        : status.tracking_enabled ? "Active" : "Paused";
-      document.getElementById("faceValue").textContent = !status.camera_enabled
-        ? "Camera is off"
-        : status.face_detected ? "Face detected" : "Looking for face";
-      document.getElementById("screenValue").textContent = `${status.screen.width} × ${status.screen.height}`;
-      trackingToggle.setAttribute("aria-checked", String(status.tracking_enabled));
-      cameraButton.textContent = status.camera_enabled ? "Stop camera" : "Start camera";
-      cameraButton.classList.toggle("paused", status.camera_enabled);
-      pauseButton.textContent = status.tracking_enabled ? "Pause tracking" : "Resume tracking";
-      pauseButton.classList.toggle("paused", !status.tracking_enabled);
-      sensitivity.value = status.sensitivity;
-      document.getElementById("sensitivityValue").textContent = `${Number(status.sensitivity).toFixed(1)}×`;
-
-      const connected = status.camera_connected;
-      const connectionText = status.error
-        ? "Camera error"
-        : connected ? "Camera connected" : status.camera_enabled ? "Starting camera…" : "Camera off";
+    function setConnection(text, connected = false) {
       document.getElementById("connectionDot").classList.toggle("online", connected);
-      document.getElementById("connectionText").textContent = connectionText;
+      document.getElementById("connectionText").textContent = text;
       document.getElementById("cameraDot").classList.toggle("online", connected);
-      document.getElementById("cameraLabel").textContent = connected
-        ? "LIVE"
-        : status.camera_enabled ? "STARTING" : "STOPPED";
-      document.getElementById("cameraFrame").classList.toggle("has-feed", connected);
-      if (status.error) {
-        document.getElementById("cameraMessage").textContent = "Camera unavailable";
-        document.getElementById("cameraHelp").textContent = status.error;
-      } else if (connected) {
-        document.getElementById("cameraMessage").textContent = "Camera connected";
-        document.getElementById("cameraHelp").textContent = "Your camera feed is processed locally.";
-      } else {
-        document.getElementById("cameraMessage").textContent = status.camera_enabled
-          ? "Starting your camera"
-          : "Camera is off";
-        document.getElementById("cameraHelp").textContent = "Select Start camera when you are ready to enable eye tracking.";
-      }
+      document.getElementById("cameraLabel").textContent = connected ? "LIVE" : "WAITING";
     }
 
-    function renderStaticPreview() {
-      staticPreview = true;
-      document.getElementById("previewNotice").hidden = false;
-      renderStatus({
-        tracking_enabled: false,
-        camera_enabled: false,
-        sensitivity: 2,
-        camera_connected: false,
-        face_detected: false,
-        error: null,
-        screen: { width: window.screen.width, height: window.screen.height }
-      });
-      document.getElementById("trackingValue").textContent = "Preview only";
-      document.getElementById("connectionText").textContent = "Static preview";
-      trackingToggle.disabled = true;
-      cameraButton.disabled = true;
-      pauseButton.disabled = true;
-      sensitivity.disabled = true;
+    function updateControlLabels() {
+      document.getElementById("trackingValue").textContent = !cameraStream
+        ? "Camera off"
+        : trackingEnabled ? "Active in page" : "Paused";
+      trackingToggle.setAttribute("aria-checked", String(trackingEnabled));
+      pauseButton.textContent = trackingEnabled ? "Pause tracking" : "Resume tracking";
+      pauseButton.classList.toggle("paused", !trackingEnabled);
+      document.getElementById("screenValue").textContent = `${window.innerWidth} × ${window.innerHeight}`;
     }
 
-    async function refreshStatus() {
-      if (staticPreview) {
-        renderStaticPreview();
-        return;
-      }
-      try {
-        const response = await fetch("/api/status");
-        if (!response.ok) throw new Error("Could not read tracker status.");
-        renderStatus(await response.json());
-        if (!cameraStreamStarted) {
-          document.getElementById("cameraFeed").src = "/stream";
-          cameraStreamStarted = true;
+    function setCameraMessage(title, help) {
+      document.getElementById("cameraMessage").textContent = title;
+      document.getElementById("cameraHelp").textContent = help;
+    }
+
+    function getEyeRatio(landmarks, irisIndex, cornerA, cornerB, lidA, lidB, axis) {
+      const iris = landmarks[irisIndex][axis];
+      const cornerMin = Math.min(landmarks[cornerA][axis], landmarks[cornerB][axis]);
+      const cornerMax = Math.max(landmarks[cornerA][axis], landmarks[cornerB][axis]);
+      const lidMin = Math.min(landmarks[lidA][axis], landmarks[lidB][axis]);
+      const lidMax = Math.max(landmarks[lidA][axis], landmarks[lidB][axis]);
+      const min = axis === "x" ? cornerMin : lidMin;
+      const max = axis === "x" ? cornerMax : lidMax;
+      return max > min ? (iris - min) / (max - min) : 0.5;
+    }
+
+    function updateDemoCursor(landmarks) {
+      const eyeSamples = [
+        {
+          iris: 468,
+          corners: [33, 133],
+          lids: [159, 145],
+        },
+        {
+          iris: 473,
+          corners: [362, 263],
+          lids: [386, 374],
+        },
+      ];
+      const horizontal = eyeSamples.map((eye) =>
+        getEyeRatio(landmarks, eye.iris, ...eye.corners, ...eye.lids, "x")
+      );
+      const vertical = eyeSamples.map((eye) =>
+        getEyeRatio(landmarks, eye.iris, ...eye.corners, ...eye.lids, "y")
+      );
+      const gazeX = 1 - horizontal.reduce((sum, value) => sum + value, 0) / horizontal.length;
+      const gazeY = vertical.reduce((sum, value) => sum + value, 0) / vertical.length;
+      const targetX = Math.min(0.98, Math.max(0.02, 0.5 + (gazeX - 0.5) * sensitivityValue * 2));
+      const targetY = Math.min(0.98, Math.max(0.02, 0.5 + (gazeY - 0.5) * sensitivityValue * 2));
+      smoothedX += 0.2 * (targetX * window.innerWidth - smoothedX);
+      smoothedY += 0.2 * (targetY * window.innerHeight - smoothedY);
+      demoCursor.style.left = `${smoothedX}px`;
+      demoCursor.style.top = `${smoothedY}px`;
+      demoCursor.classList.toggle("visible", trackingEnabled);
+    }
+
+    function clickAtDemoCursor() {
+      demoCursor.classList.add("blink");
+      setTimeout(() => demoCursor.classList.remove("blink"), 180);
+      const target = document.elementFromPoint(smoothedX, smoothedY);
+      const button = target instanceof Element ? target.closest("button") : null;
+      if (button instanceof HTMLButtonElement && button !== cameraButton) button.click();
+    }
+
+    function trackFrame() {
+      if (!cameraStream || !faceLandmarker) return;
+      if (cameraFeed.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && cameraFeed.currentTime !== previousVideoTime) {
+        previousVideoTime = cameraFeed.currentTime;
+        const result = faceLandmarker.detectForVideo(cameraFeed, performance.now());
+        const landmarks = result.faceLandmarks?.[0];
+        const categories = result.faceBlendshapes?.[0]?.categories ?? [];
+        document.getElementById("faceValue").textContent = landmarks ? "Face detected" : "No face detected";
+        if (landmarks && trackingEnabled) {
+          updateDemoCursor(landmarks);
+          const blinkScore = categories.find((category) => category.categoryName === "eyeBlinkLeft")?.score ?? 0;
+          const eyeClosed = blinkScore > 0.65;
+          if (eyeClosed && !leftEyeWasClosed) clickAtDemoCursor();
+          leftEyeWasClosed = eyeClosed;
+        } else {
+          demoCursor.classList.remove("visible");
         }
-      } catch {
-        renderStaticPreview();
       }
+      animationFrame = requestAnimationFrame(trackFrame);
     }
 
-    async function updateSettings(settings) {
-      if (staticPreview) return;
+    function describeCameraError(error) {
+      if (error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError") {
+        return "Camera permission was denied. Allow camera access for this site in your browser settings, then try again.";
+      }
+      if (error?.name === "NotFoundError" || error?.name === "DevicesNotFoundError") {
+        return "No camera was found. Connect a camera and try again.";
+      }
+      if (error?.name === "NotReadableError" || error?.name === "TrackStartError") {
+        return "The camera may be in use by another app. Close that app and try again.";
+      }
+      return `Could not start the browser demo: ${error?.message || "Unknown error"}`;
+    }
+
+    async function stopCamera() {
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      if (faceLandmarker) {
+        faceLandmarker.close();
+        faceLandmarker = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      cameraFeed.srcObject = null;
+      document.getElementById("cameraFrame").classList.remove("has-feed");
+      demoCursor.classList.remove("visible");
+      cameraButton.textContent = "Start camera";
+      document.getElementById("faceValue").textContent = "Camera is off";
+      setCameraMessage("Waiting for your camera", "Select Start camera and allow browser camera access to begin.");
+      setConnection("Browser demo ready");
+      updateControlLabels();
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Camera access requires a modern browser and a secure HTTPS page.");
+      }
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: "user" },
+      });
+      cameraFeed.srcObject = cameraStream;
+      await cameraFeed.play();
+      document.getElementById("cameraFrame").classList.add("has-feed");
+      setCameraMessage("Loading eye-tracking model", "The model is downloaded once and runs locally in your browser.");
+      setConnection("Loading model");
+      const { FaceLandmarker } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0");
+      faceLandmarker = await FaceLandmarker.createFromOptions({
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        },
+        runningMode: "VIDEO",
+        numFaces: 1,
+        outputFaceBlendshapes: true,
+      });
+      previousVideoTime = -1;
+      leftEyeWasClosed = false;
+      cameraButton.textContent = "Stop camera";
+      document.getElementById("faceValue").textContent = "Looking for face";
+      setCameraMessage("Camera connected", "Look around to move the on-page cursor. Blink your left eye over a button to activate it.");
+      setConnection("Browser tracking", true);
+      updateControlLabels();
+      animationFrame = requestAnimationFrame(trackFrame);
+    }
+
+    async function handleCameraClick() {
+      cameraButton.disabled = true;
       try {
-        const response = await fetch("/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(settings)
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Could not update settings.");
-        renderStatus(result);
+        if (cameraStream) {
+          await stopCamera();
+        } else {
+          cameraButton.textContent = "Starting camera…";
+          setConnection("Requesting camera");
+          await startCamera();
+        }
       } catch (error) {
-        showToast(error.message);
-        refreshStatus();
+        const message = describeCameraError(error);
+        await stopCamera();
+        document.getElementById("faceValue").textContent = "Camera unavailable";
+        setCameraMessage("Camera unavailable", message);
+        setConnection("Camera unavailable");
+        showToast(message);
+      } finally {
+        cameraButton.disabled = false;
       }
     }
 
     trackingToggle.addEventListener("click", () => {
-      const enabled = trackingToggle.getAttribute("aria-checked") === "true";
-      updateSettings({ tracking_enabled: !enabled });
+      trackingEnabled = !trackingEnabled;
+      updateControlLabels();
+      if (!trackingEnabled) demoCursor.classList.remove("visible");
     });
     pauseButton.addEventListener("click", () => {
-      const enabled = trackingToggle.getAttribute("aria-checked") === "true";
-      updateSettings({ tracking_enabled: !enabled });
+      trackingEnabled = !trackingEnabled;
+      updateControlLabels();
+      if (!trackingEnabled) demoCursor.classList.remove("visible");
     });
-    cameraButton.addEventListener("click", () => {
-      cameraButton.disabled = true;
-      const enabled = cameraButton.textContent === "Start camera";
-      updateSettings({ camera_enabled: enabled }).finally(() => {
-        cameraButton.disabled = false;
-      });
-    });
+    cameraButton.addEventListener("click", handleCameraClick);
     sensitivity.addEventListener("input", () => {
-      document.getElementById("sensitivityValue").textContent = `${Number(sensitivity.value).toFixed(1)}×`;
+      sensitivityValue = Number(sensitivity.value);
+      document.getElementById("sensitivityValue").textContent = `${sensitivityValue.toFixed(1)}×`;
     });
-    sensitivity.addEventListener("change", () => updateSettings({ sensitivity: Number(sensitivity.value) }));
-
-    document.getElementById("cameraFeed").addEventListener("error", () => {
-      document.getElementById("cameraFrame").classList.remove("has-feed");
-    });
-    refreshStatus();
-    setInterval(refreshStatus, 1000);
+    window.addEventListener("resize", updateControlLabels);
+    updateControlLabels();
+    setConnection("Browser demo ready");
   </script>
 </body>
 </html>
